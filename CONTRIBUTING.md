@@ -243,7 +243,7 @@ feat(scope): brief description
 
 ## Reporting Issues
 
-If you find a bug or have a feature request, please [open an issue](https://github.com/your-org/YieldLens-Frontend-Development/issues) with:
+If you find a bug or have a feature request, please [open an issue](https://github.com/YieldLens/YieldLens-frontend/issues) with:
 
 - A clear, descriptive title
 - Steps to reproduce (for bugs)
