@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type KeyboardEvent } from 'react';
 import { ApiPool } from '../services/api';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
 import { ArrowUpDown, Waves, Sparkles } from 'lucide-react';
@@ -48,6 +48,18 @@ export function PoolTable({ pools, searchQuery }: PoolTableProps) {
     }
   };
 
+  const handleSortKeyDown = (e: KeyboardEvent<HTMLTableCellElement>, col: SortColumn) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleSort(col);
+    }
+  };
+
+  const getSortAriaLabel = (col: SortColumn, label: string) => {
+    const nextDirection = sortCol === col && !sortAsc ? 'ascending' : 'descending';
+    return `Sort by ${label} ${nextDirection}`;
+  };
+
   const formatUsd = (val: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
   };
@@ -68,48 +80,63 @@ export function PoolTable({ pools, searchQuery }: PoolTableProps) {
           Real-time on-chain reserves, fee tiers, and time-weighted APYs from Soroban smart contracts
         </CardDescription>
       </CardHeader>
-
       <CardContent>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase bg-muted/50 text-muted-foreground border-y font-semibold tracking-wider">
-              <tr>
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="border-b text-muted-foreground font-medium text-xs uppercase">
                 <th
+                  role="button"
+                  tabIndex={0}
+                  aria-label={getSortAriaLabel('name', 'pool name')}
                   className="py-3 px-4 cursor-pointer hover:text-foreground"
                   onClick={() => toggleSort('name')}
+                  onKeyDown={(e) => handleSortKeyDown(e, 'name')}
                 >
                   <div className="flex items-center gap-1.5">
                     Pool / Assets
-                    <ArrowUpDown className="w-3 h-3" />
+                    <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                   </div>
                 </th>
                 <th className="py-3 px-4">Protocol</th>
                 <th className="py-3 px-4">Fee Tier</th>
                 <th
+                  role="button"
+                  tabIndex={0}
+                  aria-label={getSortAriaLabel('tvl', 'TVL')}
                   className="py-3 px-4 cursor-pointer hover:text-foreground text-right"
                   onClick={() => toggleSort('tvl')}
+                  onKeyDown={(e) => handleSortKeyDown(e, 'tvl')}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     TVL
-                    <ArrowUpDown className="w-3 h-3" />
+                    <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                   </div>
                 </th>
                 <th
+                  role="button"
+                  tabIndex={0}
+                  aria-label={getSortAriaLabel('volume24h', '24h volume')}
                   className="py-3 px-4 cursor-pointer hover:text-foreground text-right"
                   onClick={() => toggleSort('volume24h')}
+                  onKeyDown={(e) => handleSortKeyDown(e, 'volume24h')}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     24h Volume
-                    <ArrowUpDown className="w-3 h-3" />
+                    <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                   </div>
                 </th>
                 <th
+                  role="button"
+                  tabIndex={0}
+                  aria-label={getSortAriaLabel('currentApy', 'APY')}
                   className="py-3 px-4 cursor-pointer hover:text-foreground text-right"
                   onClick={() => toggleSort('currentApy')}
+                  onKeyDown={(e) => handleSortKeyDown(e, 'currentApy')}
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     Current APY
-                    <ArrowUpDown className="w-3 h-3" />
+                    <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
                   </div>
                 </th>
                 <th className="py-3 px-4 text-right">7d EMA</th>
@@ -138,7 +165,7 @@ export function PoolTable({ pools, searchQuery }: PoolTableProps) {
                   </td>
                   <td className="py-3.5 px-4 font-mono text-right text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-blue-400" />
+                      <Sparkles className="w-3 h-3 text-blue-400" aria-hidden="true" />
                       {pool.ema7dApy.toFixed(1)}%
                     </span>
                   </td>
