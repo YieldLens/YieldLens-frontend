@@ -1,9 +1,31 @@
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Position } from '../types/portfolio';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 
-interface PortfolioAllocationProps {
+/**
+ * Props accepted by the {@link PortfolioAllocation} component.
+ */
+export interface PortfolioAllocationProps {
+  /**
+   * Active liquidity positions used to compute protocol-level USD allocation shares.
+   * Positions are automatically grouped and summed by their `protocol` field.
+   */
   positions: Position[];
+}
+
+/**
+ * Internal props passed by Recharts to {@link CustomTooltip}.
+ */
+interface AllocationTooltipProps {
+  /** Whether the tooltip is currently active on hover/focus. */
+  active?: boolean;
+  /** Active data point payload supplied by Recharts. */
+  payload?: Array<{
+    payload: {
+      name: string;
+      value: number;
+    };
+  }>;
 }
 
 const PROTOCOL_COLORS: Record<string, string> = {
@@ -13,6 +35,13 @@ const PROTOCOL_COLORS: Record<string, string> = {
   'Aquarius': '#06b6d4',
 };
 
+/**
+ * Renders a donut pie chart breaking down total portfolio USD value
+ * across Stellar DEX protocols.
+ *
+ * @param props - Component props containing the user's liquidity positions.
+ * @returns A card-wrapped Recharts donut chart with interactive percentage tooltips.
+ */
 export function PortfolioAllocation({ positions }: PortfolioAllocationProps) {
   // Aggregate positions by protocol
   const protocolAllocation = positions.reduce((acc, pos) => {
@@ -35,10 +64,10 @@ export function PortfolioAllocation({ positions }: PortfolioAllocationProps) {
 
   const totalValue = protocolAllocation.reduce((sum, item) => sum + item.value, 0);
 
-  const CustomTooltip = ({ active, payload }: any) => {
+  const CustomTooltip = ({ active, payload }: AllocationTooltipProps) => {
     if (active && payload && payload.length) {
-      const data = payload[0];
-      const percentage = ((data.value / totalValue) * 100).toFixed(1);
+      const data = payload[0].payload;
+      const percentage = totalValue > 0 ? ((data.value / totalValue) * 100).toFixed(1) : '0.0';
       return (
         <div className="bg-background border border-border rounded-lg p-3 shadow-lg">
           <p className="font-medium text-sm">{data.name}</p>
