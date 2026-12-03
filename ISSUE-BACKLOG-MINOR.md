@@ -21,7 +21,7 @@ Ensure accessibility screen readers announce button purposes for pool table sort
 
 ---
 
-## #2: Add OpenGraph metadata, title template, and favicon to app/layout.tsx
+## #2: Add OpenGraph metadata, title, and favicon to index.html
 
 - **Labels**: `complexity:trivial, frontend, seo`
 
@@ -29,12 +29,12 @@ Ensure accessibility screen readers announce button purposes for pool table sort
 
 
 ### Summary
-Configure comprehensive page metadata for YieldLens analytics dashboard in Next.js App Router.
+Configure comprehensive page metadata for the YieldLens analytics dashboard in `index.html`.
 
 ### Requirements
-- Set title template: `%s | YieldLens - Stellar DEX Analytics`.
-- Add description and OpenGraph banner image preview.
-- Add SVG favicon link in `layout.tsx`.
+- Set `<title>YieldLens - Stellar DEX Analytics</title>`.
+- Add description and OpenGraph/Twitter meta tags.
+- Add SVG favicon link in `index.html`.
 
 ---
 
